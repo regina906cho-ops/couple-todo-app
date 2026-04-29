@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>그라데이션 제안</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #F4F9F9; padding: 40px 32px; }
+h1 { font-size: 20px; font-weight: 800; color: #111; margin-bottom: 6px; }
+.desc { font-size: 14px; color: #888; margin-bottom: 36px; line-height: 1.6; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+.card {
+  background: #fff; border-radius: 20px;
+  overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+  cursor: pointer; transition: transform 0.18s, box-shadow 0.18s;
+  border: 2px solid transparent;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0,0,0,0.12); }
+.card.selected { border-color: #111; }
+
+/* 그라데이션 배너 */
+.grad-banner {
+  height: 120px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.grad-label {
+  font-size: 15px; font-weight: 800; color: #fff;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.18);
+  letter-spacing: -0.01em;
+}
+
+/* 미니 앱 프리뷰 */
+.preview { padding: 16px; }
+.preview-name { font-size: 13px; font-weight: 800; color: #111; margin-bottom: 4px; }
+.preview-desc { font-size: 12px; color: #888; margin-bottom: 14px; line-height: 1.5; }
+
+/* 미니 UI 컴포넌트들 */
+.mini-ui { display: flex; flex-direction: column; gap: 8px; }
+
+.mini-header {
+  height: 36px; border-radius: 10px;
+  display: flex; align-items: center; padding: 0 12px;
+  font-size: 12px; font-weight: 700; color: #fff;
+  justify-content: space-between;
+}
+.mini-notif { background: rgba(255,255,255,0.25); border-radius: 99px; padding: 2px 8px; font-size: 10px; }
+
+.mini-card {
+  background: #F8FCFC; border-radius: 10px;
+  padding: 10px 12px; display: flex; align-items: center; gap: 8px;
+}
+.mini-check { width: 15px; height: 15px; border-radius: 5px; flex-shrink: 0; }
+.mini-check-empty { border: 2px solid; }
+.mini-check-done { display: flex; align-items: center; justify-content: center; }
+.mini-text { font-size: 12px; font-weight: 500; color: #1a3535; flex: 1; }
+.mini-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; }
+
+.mini-btn {
+  height: 32px; border-radius: 99px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #fff;
+}
+
+.color-chips { display: flex; gap: 6px; margin-top: 4px; }
+.chip { height: 6px; flex: 1; border-radius: 99px; }
+
+.select-label {
+  text-align: center; font-size: 12px; font-weight: 700;
+  color: #bbb; padding: 10px; border-top: 1px solid #f0f0f0;
+  margin-top: 4px;
+}
+.card.selected .select-label { color: #111; }
+</style>
+</head>
+<body>
+
+<h1>그라데이션 옵션 6가지</h1>
+<p class="desc">같은 계열의 색끼리 묶어 맑고 자연스럽게 어우러지는 조합들이에요.<br>마음에 드는 것을 클릭해 주세요.</p>
+
+<div class="grid">
+
+  <!-- 1. 스카이 → 아쿠아 -->
+  <div class="card" onclick="pick(this, 'A')">
+    <div class="grad-banner" style="background: linear-gradient(135deg, #56CCF2 0%, #2DBFAD 100%);">
+      <div class="grad-label">스카이 → 아쿠아</div>
+    </div>
+    <div class="preview">
+      <div class="preview-name">A. Sky to Aqua</div>
+      <div class="preview-desc">하늘색에서 청록으로. 열대 바다 위 맑은 하늘 느낌. 가장 시원하고 청량한 조합.</div>
+      <div class="mini-ui">
+        <div class="mini-header" style="background: linear-gradient(135deg, #56CCF2, #2DBFAD);">
+          <span>🌊 우리 할일</span>
+          <span class="mini-notif">🔔 2</span>
+        </div>
+        <div class="mini-card">
+          <div class="mini-check mini-check-empty" style="border-color:#2DBFAD;"></div>
+          <span class="mini-text">마트 장보기</span>
+          <span class="mini-tag" style="background:#E0F9F8;color:#1A9E97;">#집안일</span>
+        </div>
+        <div class="mini-btn" style="background: linear-gradient(135deg, #56CCF2, #2DBFAD);">＋ 할일 추가</div>
+      </div>
+      <div class="color-chips" style="margin-top:12px;">
+        <div class="chip" style="background:#56CCF2;"></div>
+        <div class="chip" style="background:linear-gradient(90deg,#56CCF2,#2DBFAD);"></div>
+        <div class="chip" style="background:#2DBFAD;"></div>
+      </div>
+    </div>
+    <div class="select-label">클릭해서 선택</div>
+  </div>
+
+  <!-- 2. 코랄 → 피치 -->
+  <div class="card" onclick="pick(this, 'B')">
+    <div class="grad-banner" style="background: linear-gradient(135deg, #FF8A80 0%, #FFB347 100%);">
+      <div class="grad-label">코랄 → 피치</div>
+    </div>
+    <div class="preview">
+      <div class="preview-name">B. Coral to Peach</div>
+      <div class="preview-desc">코랄에서 복숭아빛 오렌지로. 노을 지는 트로피칼 해변. 따뜻하고 생동감 있는 조합.</div>
+      <div class="mini-ui">
+        <div class="mini-header" style="background: linear-gradient(135deg, #FF8A80, #FFB347);">
+          <span>🌺 우리 할일</span>
+          <span class="mini-notif">🔔 2</span>
+        </div>
+        <div class="mini-card" style="background:#FFF5F2;">
+          <div class="mini-check mini-check-empty" style="border-color:#FF8A80;"></div>
+          <span class="mini-text" style="color:#3D1A18;">마트 장보기</span>
+          <span class="mini-tag" style="background:#FFE8E6;color:#E05A50;">#집안일</span>
+        </div>
+        <div class="mini-btn" style="background: linear-gradient(135deg, #FF8A80, #FFB347);">＋ 할일 추가</div>
+      </div>
+      <div class="color-chips" style="margin-top:12px;">
+        <div class="chip" style="background:#FF8A80;"></div>
+        <div class="chip" style="background:linear-gradient(90deg,#FF8A80,#FFB347);"></div>
+        <div class="chip" style="background:#FFB347;"></div>
+      </div>
+    </div>
+    <div class="select-label">클릭해서 선택</div>
+  </div>
+
+  <!-- 3. 아쿠아 → 민트 그린 -->
+  <div class="card" onclick="pick(this, 'C')">
+    <div class="grad-banner" style="background: linear-gradient(135deg, #00D2D3 0%, #55EFC4 100%);">
+      <div class="grad-label">아쿠아 → 민트 그린</div>
+    </div>
+    <div class="preview">
+      <div class="preview-name">C. Aqua to Mint</div>
+      <div class="preview-desc">진한 청록에서 밝은 민트로. 열대 숲 속 맑은 계곡 같은 느낌. 생기 있고 싱그러운 조합.</div>
+      <div class="mini-ui">
+        <div class="mini-header" style="background: linear-gradient(135deg, #00D2D3, #55EFC4);">
+          <span>🌿 우리 할일</span>
+          <span class="mini-notif">🔔 2</span>
+        </div>
+        <div class="mini-card" style="background:#F0FFF9;">
+          <div class="mini-check mini-check-empty" style="border-color:#00D2D3;"></div>
+          <span class="mini-text" style="color:#0A3028;">마트 장보기</span>
+          <span class="mini-tag" style="background:#CCFAEF;color:#009E7A;">#집안일</span>
+        </div>
+        <div class="mini-btn" style="background: linear-gradient(135deg, #00D2D3, #55EFC4); color:#0A3028;">＋ 할일 추가</div>
+      </div>
+      <div class="color-chips" style="margin-top:12px;">
+        <div class="chip" style="background:#00D2D3;"></div>
+        <div class="chip" style="background:linear-gradient(90deg,#00D2D3,#55EFC4);"></div>
+        <div class="chip" style="background:#55EFC4;"></div>
+      </div>
+    </div>
+    <div class="select-label">클릭해서 선택</div>
+  </div>
+
+  <!-- 4. 피치 → 로즈 -->
+  <div class="card" onclick="pick(this, 'D')">
+    <div class="grad-banner" style="background: linear-gradient(135deg, #FFCBA4 0%, #FF8A80 100%);">
+      <div class="grad-label">피치 → 로즈 코랄</div>
+    </div>
+    <div class="preview">
+      <div class="preview-name">D. Peach to Rose Coral</div>
+      <div class="preview-desc">연한 복숭아에서 선명한 코랄로. 부드럽고 따뜻하면서 맑은 파스텔. 눈에 제일 편한 조합.</div>
+      <div class="mini-ui">
+        <div class="mini-header" style="background: linear-gradient(135deg, #FFCBA4, #FF8A80);">
+          <span>🍑 우리 할일</span>
+          <span class="mini-notif">🔔 2</span>
+        </div>
+        <div class="mini-card" style="background:#FFF6F2;">
+          <div class="mini-check mini-check-empty" style="border-color:#FF8A80;"></div>
+          <span class="mini-text" style="color:#3D1A18;">마트 장보기</span>
+          <span class="mini-tag" style="background:#FFE8E0;color:#C4603A;">#집안일</span>
+        </div>
+        <div class="mini-btn" style="background: linear-gradient(135deg, #FFCBA4, #FF8A80);">＋ 할일 추가</div>
+      </div>
+      <div class="color-chips" style="margin-top:12px;">
+        <div class="chip" style="background:#FFCBA4;"></div>
+        <div class="chip" style="background:linear-gradient(90deg,#FFCBA4,#FF8A80);"></div>
+        <div class="chip" style="background:#FF8A80;"></div>
+      </div>
+    </div>
+    <div class="select-label">클릭해서 선택</div>
+  </div>
+
+  <!-- 5. 스카이 → 라벤더 -->
+  <div class="card" onclick="pick(this, 'E')">
+    <div class="grad-banner" style="background: linear-gradient(135deg, #74D7F7 0%, #A89BF8 100%);">
+      <div class="grad-label">스카이 → 라벤더</div>
+    </div>
+    <div class="preview">
+      <div class="preview-name">E. Sky to Lavender</div>
+      <div class="preview-desc">하늘색에서 연보라로. 맑고 몽환적인 느낌. 쿨톤 파스텔로 도시적이고 세련된 청량감.</div>
+      <div class="mini-ui">
+        <div class="mini-header" style="background: linear-gradient(135deg, #74D7F7, #A89BF8);">
+          <span>✨ 우리 할일</span>
+          <span class="mini-notif">🔔 2</span>
+        </div>
+        <div class="mini-card" style="background:#F6F3FF;">
+          <div class="mini-check mini-check-empty" style="border-color:#A89BF8;"></div>
+          <span class="mini-text" style="color:#2A2060;">마트 장보기</span>
+          <span class="mini-tag" style="background:#EBE8FF;color:#6A5ACD;">#집안일</span>
+        </div>
+        <div class="mini-btn" style="background: linear-gradient(135deg, #74D7F7, #A89BF8);">＋ 할일 추가</div>
+      </div>
+      <div class="color-chips" style="margin-top:12px;">
+        <div class="chip" style="background:#74D7F7;"></div>
+        <div class="chip" style="background:linear-gradient(90deg,#74D7F7,#A89BF8);"></div>
+        <div class="chip" style="background:#A89BF8;"></div>
+      </div>
+    </div>
+    <div class="select-label">클릭해서 선택</div>
+  </div>
+
+  <!-- 6. 코랄 → 아쿠아 (조화로운 버전) -->
+  <div class="card" onclick="pick(this, 'F')">
+    <div class="grad-banner" style="background: linear-gradient(135deg, #FF9A9E 0%, #a8edea 100%);">
+      <div class="grad-label">로즈 코랄 → 파스텔 아쿠아</div>
+    </div>
+    <div class="preview">
+      <div class="preview-name">F. Rose Coral to Pastel Aqua</div>
+      <div class="preview-desc">채도를 낮춘 코랄과 파스텔 아쿠아. 원래 조합보다 훨씬 부드럽게 섞임. 달콤하고 청량한 느낌.</div>
+      <div class="mini-ui">
+        <div class="mini-header" style="background: linear-gradient(135deg, #FF9A9E, #a8edea);">
+          <span>🌸 우리 할일</span>
+          <span class="mini-notif">🔔 2</span>
+        </div>
+        <div class="mini-card" style="background:#F5FFFE;">
+          <div class="mini-check mini-check-empty" style="border-color:#5BBFBA;"></div>
+          <span class="mini-text" style="color:#1A3635;">마트 장보기</span>
+          <span class="mini-tag" style="background:#D8F8F5;color:#2A9E98;">#집안일</span>
+        </div>
+        <div class="mini-btn" style="background: linear-gradient(135deg, #FF9A9E, #a8edea); color:#1A3635;">＋ 할일 추가</div>
+      </div>
+      <div class="color-chips" style="margin-top:12px;">
+        <div class="chip" style="background:#FF9A9E;"></div>
+        <div class="chip" style="background:linear-gradient(90deg,#FF9A9E,#a8edea);"></div>
+        <div class="chip" style="background:#a8edea;"></div>
+      </div>
+    </div>
+    <div class="select-label">클릭해서 선택</div>
+  </div>
+
+</div>
+
+<div id="result" style="display:none; margin-top:32px; padding:20px 24px; background:#fff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.07);">
+  <div style="font-size:14px;font-weight:800;color:#111;" id="result-text"></div>
+</div>
+
+<script>
+const names = {
+  A: 'A. 스카이 → 아쿠아 (#56CCF2 → #2DBFAD) — 선택하셨어요!',
+  B: 'B. 코랄 → 피치 (#FF8A80 → #FFB347) — 선택하셨어요!',
+  C: 'C. 아쿠아 → 민트 그린 (#00D2D3 → #55EFC4) — 선택하셨어요!',
+  D: 'D. 피치 → 로즈 코랄 (#FFCBA4 → #FF8A80) — 선택하셨어요!',
+  E: 'E. 스카이 → 라벤더 (#74D7F7 → #A89BF8) — 선택하셨어요!',
+  F: 'F. 로즈 코랄 → 파스텔 아쿠아 (#FF9A9E → #a8edea) — 선택하셨어요!',
+};
+function pick(el, id) {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.select-label').forEach(l => l.textContent = '클릭해서 선택');
+  el.classList.add('selected');
+  el.querySelector('.select-label').textContent = '✓ 선택됨';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result-text').textContent = '선택: ' + names[id];
+}
+</script>
+</body>
+</html>

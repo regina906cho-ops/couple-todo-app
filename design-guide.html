@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>디자인 가이드 — 3안 비교</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f5f5f5; color: #111; }
+
+.tab-nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; background: #fff;
+  border-bottom: 2px solid #eee;
+  padding: 0 24px;
+  gap: 4px;
+}
+.tab-btn {
+  padding: 16px 24px; color: #aaa;
+  border: none; background: none;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+.tab-btn.active { color: #222; border-bottom-color: currentColor; }
+
+.guide { display: none; padding: 40px 32px; max-width: 960px; margin: 0 auto; }
+.guide.active { display: block; }
+
+.guide-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+.guide-desc { font-size: 15px; color: #666; line-height: 1.7; margin-bottom: 36px; max-width: 600px; }
+.section { margin-bottom: 48px; }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #aaa; margin-bottom: 16px; }
+
+/* 팔레트 */
+.palette { display: flex; gap: 12px; flex-wrap: wrap; }
+.swatch { width: 88px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.swatch-color { height: 72px; }
+.swatch-info { padding: 8px 10px; background: #fff; font-size: 11px; line-height: 1.5; }
+.swatch-name { font-weight: 700; display: block; color: #333; }
+.swatch-hex { color: #aaa; }
+
+/* 타이포 */
+.type-box { background: #fff; padding: 28px; border-radius: 16px; }
+.type-row { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0; }
+.type-row:last-child { border: none; margin: 0; padding: 0; }
+.type-meta { font-size: 11px; color: #bbb; margin-bottom: 6px; font-family: monospace; }
+
+/* 컴포넌트 그리드 */
+.comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 640px) { .comp-grid { grid-template-columns: 1fr; } }
+.comp-box { padding: 20px; border-radius: 16px; background: #fff; }
+.comp-box-title { font-size: 11px; color: #bbb; margin-bottom: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* 앱 프리뷰 */
+.app-preview { border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.12); font-size: 13px; }
+.preview-row { display: flex; }
+.preview-sidebar { width: 168px; min-width: 168px; padding: 16px 0; display: flex; flex-direction: column; }
+.preview-logo { font-weight: 800; font-size: 14px; padding: 0 16px 14px; margin-bottom: 4px; }
+.preview-nav-item { padding: 9px 16px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.preview-main { flex: 1; }
+.preview-header { font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+.preview-todo { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+.preview-check { width: 17px; height: 17px; border-radius: 5px; border: 2px solid; flex-shrink: 0; margin-top: 1px; }
+.preview-tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 99px; margin-right: 4px; font-weight: 500; }
+.preview-habit { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 12px; }
+.preview-dots { display: flex; gap: 4px; margin-top: 4px; }
+.preview-dot { width: 8px; height: 8px; border-radius: 50%; }
+.preview-input { display: flex; gap: 8px; padding: 12px 16px; }
+.preview-input-field { flex: 1; padding: 9px 12px; border-radius: 10px; font-size: 13px; border: none; outline: none; font-family: inherit; }
+.preview-add-btn { padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('a',this)" style="--c:#FF7B6B">🌺 안 A — 코랄 블라썸</button>
+  <button class="tab-btn" onclick="switchTab('b',this)" style="--c:#00C6BE">🌊 안 B — 트로피칼 아쿠아</button>
+  <button class="tab-btn" onclick="switchTab('c',this)" style="--c:#FF9A3C">🍑 안 C — 선셋 파파야</button>
+</div>
+
+
+<!-- ═══════════ 안 A — 코랄 블라썸 ═══════════ -->
+<div class="guide active" id="guide-a">
+
+  <div class="guide-title" style="color:#FF7B6B;">안 A — 코랄 블라썸</div>
+  <p class="guide-desc">복숭아빛 크림 배경에 비비드 코랄 포인트. 따뜻하고 발랄한 에너지. 꽃이 핀 정원 같은 밝고 생동감 있는 분위기. 달콤하지만 촌스럽지 않게.</p>
+
+  <div class="section">
+    <div class="section-label">Color Palette</div>
+    <div class="palette">
+      <div class="swatch"><div class="swatch-color" style="background:#FF7B6B;"></div><div class="swatch-info"><span class="swatch-name">Coral</span><span class="swatch-hex">#FF7B6B</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFB347;"></div><div class="swatch-info"><span class="swatch-name">Mango</span><span class="swatch-hex">#FFB347</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFF5F2;"></div><div class="swatch-info"><span class="swatch-name">Blush BG</span><span class="swatch-hex">#FFF5F2</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFEAE4;"></div><div class="swatch-info"><span class="swatch-name">Surface</span><span class="swatch-hex">#FFEAE4</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFFFFF; border:1px solid #eee"></div><div class="swatch-info"><span class="swatch-name">Card</span><span class="swatch-hex">#FFFFFF</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#3D1F1F;"></div><div class="swatch-info"><span class="swatch-name">Text</span><span class="swatch-hex">#3D1F1F</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#C4857A;"></div><div class="swatch-info"><span class="swatch-name">Subtext</span><span class="swatch-hex">#C4857A</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Typography</div>
+    <div class="type-box">
+      <div class="type-row"><div class="type-meta">Heading 1 · 24px · 800</div><div style="font-size:24px;font-weight:800;color:#3D1F1F;">오늘 할 일을 확인해요 🌺</div></div>
+      <div class="type-row"><div class="type-meta">Heading 2 · 18px · 700</div><div style="font-size:18px;font-weight:700;color:#3D1F1F;">오늘 마감</div></div>
+      <div class="type-row"><div class="type-meta">Body · 14px · 400</div><div style="font-size:14px;color:#3D1F1F;">마트 장보기 — 오늘 퇴근 전에 꼭 해야 해요</div></div>
+      <div class="type-row"><div class="type-meta">Caption · 12px · muted</div><div style="font-size:12px;color:#C4857A;">D-0 · #집안일 · 민정 담당</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Components</div>
+    <div class="comp-grid">
+
+      <div class="comp-box">
+        <div class="comp-box-title">Buttons</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button style="background:#FF7B6B;color:#fff;border:none;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(255,123,107,0.35);">할일 추가</button>
+          <button style="background:#FFF5F2;color:#FF7B6B;border:2px solid #FF7B6B;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">취소</button>
+          <button style="background:#FFB347;color:#fff;border:none;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">완료</button>
+          <button style="background:#FFEAE4;color:#FF7B6B;border:none;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">+ 리액션</button>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Tags & Badges</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span style="background:#FFF0EC;color:#FF7B6B;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#집안일</span>
+          <span style="background:#FFF6EC;color:#FFB347;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#재정</span>
+          <span style="background:#FFF0F5;color:#FF6B9D;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#업무</span>
+          <span style="background:#FF7B6B;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">🙋‍♀️ 민정</span>
+          <span style="background:#FFB347;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">🙋‍♂️ 시우</span>
+          <span style="background:#3D1F1F;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">👫 같이</span>
+          <span style="background:#FFE0DC;color:#FF4444;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">⚠ D-0 마감!</span>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Todo Card</div>
+        <div style="background:#FFF5F2;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;">
+          <div style="width:18px;height:18px;border-radius:6px;border:2.5px solid #FF7B6B;flex-shrink:0;margin-top:2px;"></div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;color:#3D1F1F;margin-bottom:6px;">마트 장보기</div>
+            <span style="background:#FFF0EC;color:#FF7B6B;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px;">#집안일</span>
+            <span style="background:#FF7B6B;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px;">🙋‍♀️ 민정</span>
+            <span style="color:#C4857A;font-size:11px;">D-0</span>
+          </div>
+          <span style="font-size:20px;cursor:pointer;">😊</span>
+        </div>
+        <div style="background:#FFF5F2;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;opacity:0.45;">
+          <div style="width:18px;height:18px;border-radius:6px;background:#FF7B6B;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="flex:1;text-decoration:line-through;font-size:14px;color:#C4857A;">완료된 할일 예시</div>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Input</div>
+        <input style="width:100%;background:#FFF5F2;border:2px solid #FFDAD4;border-radius:12px;padding:11px 14px;font-size:14px;color:#3D1F1F;outline:none;margin-bottom:10px;font-family:inherit;" placeholder="할일을 입력하세요..." />
+        <input style="width:100%;background:#FFF5F2;border:2px solid #FF7B6B;border-radius:12px;padding:11px 14px;font-size:14px;color:#3D1F1F;outline:none;font-family:inherit;" placeholder="포커스 상태" />
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">App Preview</div>
+    <div class="app-preview">
+      <div class="preview-row">
+        <div class="preview-sidebar" style="background:#FF7B6B;color:rgba(255,255,255,0.85);">
+          <div class="preview-logo" style="color:#fff;border-bottom:1px solid rgba(255,255,255,0.25);padding-bottom:14px;margin-bottom:8px;">🌺 우리 할일</div>
+          <div class="preview-nav-item" style="background:rgba(255,255,255,0.2);color:#fff;border-radius:0 99px 99px 0;margin-right:12px;font-weight:700;">🏠 오늘</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">📋 목록</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">📅 캘린더</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">⊞ 매트릭스</div>
+          <div style="margin-top:auto;padding:12px 16px;border-top:1px solid rgba(255,255,255,0.25);font-size:12px;margin-top:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;"><div style="width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:#FF7B6B;font-weight:800;">민</div><span style="color:#fff;font-weight:600;">민정 (나)</span></div>
+            <div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;">시</div><span style="color:rgba(255,255,255,0.7);">시우</span></div>
+          </div>
+        </div>
+        <div style="flex:1;background:#FFF5F2;">
+          <div style="padding:14px 18px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #FFEAE4;">
+            <span style="font-weight:800;font-size:15px;color:#3D1F1F;">오늘 할일</span>
+            <span style="background:#FF7B6B;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700;">🔔 2</span>
+          </div>
+          <div style="padding:16px;">
+            <div style="font-size:10px;font-weight:800;color:#C4857A;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">오늘 마감</div>
+            <div class="preview-todo" style="background:#fff;">
+              <div class="preview-check" style="border-color:#FF7B6B;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:600;color:#3D1F1F;margin-bottom:4px;">마트 장보기</div>
+                <span class="preview-tag" style="background:#FFF0EC;color:#FF7B6B;">#집안일</span>
+                <span class="preview-tag" style="background:#FF7B6B;color:#fff;">🙋‍♀️ 민정</span>
+              </div>
+              <span style="font-size:16px;">😊</span>
+            </div>
+            <div class="preview-todo" style="background:#fff;">
+              <div class="preview-check" style="border-color:#FF7B6B;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:600;color:#3D1F1F;margin-bottom:4px;">카드값 확인</div>
+                <span class="preview-tag" style="background:#FFF6EC;color:#FFB347;">#재정</span>
+                <span class="preview-tag" style="background:#3D1F1F;color:#fff;">👫 같이</span>
+              </div>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:#C4857A;letter-spacing:0.12em;text-transform:uppercase;margin:14px 0 10px;">습관 트래커</div>
+            <div class="preview-habit" style="background:#fff;">
+              <div><div style="color:#3D1F1F;font-weight:600;">🔄 주간 청소</div>
+                <div class="preview-dots"><div class="preview-dot" style="background:#FF7B6B;"></div><div class="preview-dot" style="background:#FF7B6B;"></div><div class="preview-dot" style="background:#FF7B6B;"></div><div class="preview-dot" style="background:#FFDAD4;"></div></div>
+              </div>
+              <div style="font-size:11px;color:#C4857A;text-align:right;">민정 🔥3주<br>시우 🔥1주</div>
+            </div>
+          </div>
+          <div class="preview-input" style="background:#fff;border-top:1px solid #FFEAE4;">
+            <input class="preview-input-field" placeholder="할일을 입력하세요..." style="background:#FFF5F2;color:#3D1F1F;" />
+            <button class="preview-add-btn" style="background:#FF7B6B;color:#fff;box-shadow:0 4px 12px rgba(255,123,107,0.35);">추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════ 안 B — 트로피칼 아쿠아 ═══════════ -->
+<div class="guide" id="guide-b">
+
+  <div class="guide-title" style="color:#00B4AC;">안 B — 트로피칼 아쿠아</div>
+  <p class="guide-desc">맑은 민트·터쿼이즈 배경에 청량한 틸 포인트. 열대 바다처럼 시원하고 깨끗한 느낌. 서브 포인트로 코랄을 써서 따뜻함을 더함. 눈이 시원하게 트이는 청량감.</p>
+
+  <div class="section">
+    <div class="section-label">Color Palette</div>
+    <div class="palette">
+      <div class="swatch"><div class="swatch-color" style="background:#00C6BE;"></div><div class="swatch-info"><span class="swatch-name">Teal</span><span class="swatch-hex">#00C6BE</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FF8A80;"></div><div class="swatch-info"><span class="swatch-name">Coral</span><span class="swatch-hex">#FF8A80</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#F0FFFE;"></div><div class="swatch-info"><span class="swatch-name">Aqua BG</span><span class="swatch-hex">#F0FFFE</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#D8F8F7;"></div><div class="swatch-info"><span class="swatch-name">Surface</span><span class="swatch-hex">#D8F8F7</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFFFFF; border:1px solid #eee"></div><div class="swatch-info"><span class="swatch-name">Card</span><span class="swatch-hex">#FFFFFF</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#0F3635;"></div><div class="swatch-info"><span class="swatch-name">Text</span><span class="swatch-hex">#0F3635</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#6ABAB7;"></div><div class="swatch-info"><span class="swatch-name">Subtext</span><span class="swatch-hex">#6ABAB7</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Typography</div>
+    <div class="type-box">
+      <div class="type-row"><div class="type-meta">Heading 1 · 24px · 800</div><div style="font-size:24px;font-weight:800;color:#0F3635;">오늘 할 일을 확인해요 🌊</div></div>
+      <div class="type-row"><div class="type-meta">Heading 2 · 18px · 700</div><div style="font-size:18px;font-weight:700;color:#0F3635;">오늘 마감</div></div>
+      <div class="type-row"><div class="type-meta">Body · 14px · 400</div><div style="font-size:14px;color:#0F3635;">마트 장보기 — 오늘 퇴근 전에 꼭 해야 해요</div></div>
+      <div class="type-row"><div class="type-meta">Caption · 12px · muted</div><div style="font-size:12px;color:#6ABAB7;">D-0 · #집안일 · 민정 담당</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Components</div>
+    <div class="comp-grid">
+
+      <div class="comp-box">
+        <div class="comp-box-title">Buttons</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button style="background:#00C6BE;color:#fff;border:none;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(0,198,190,0.35);">할일 추가</button>
+          <button style="background:#F0FFFE;color:#00C6BE;border:2px solid #00C6BE;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">취소</button>
+          <button style="background:#FF8A80;color:#fff;border:none;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">완료</button>
+          <button style="background:#D8F8F7;color:#00C6BE;border:none;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">+ 리액션</button>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Tags & Badges</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span style="background:#E0FBF9;color:#00A09A;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#집안일</span>
+          <span style="background:#FFF4E0;color:#E08A00;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#재정</span>
+          <span style="background:#FFE8E6;color:#FF5C52;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#업무</span>
+          <span style="background:#00C6BE;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">🙋‍♀️ 민정</span>
+          <span style="background:#FF8A80;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">🙋‍♂️ 시우</span>
+          <span style="background:#0F3635;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">👫 같이</span>
+          <span style="background:#FFE0DC;color:#FF4444;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">⚠ D-0 마감!</span>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Todo Card</div>
+        <div style="background:#F0FFFE;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;">
+          <div style="width:18px;height:18px;border-radius:6px;border:2.5px solid #00C6BE;flex-shrink:0;margin-top:2px;"></div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;color:#0F3635;margin-bottom:6px;">마트 장보기</div>
+            <span style="background:#E0FBF9;color:#00A09A;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px;">#집안일</span>
+            <span style="background:#00C6BE;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px;">🙋‍♀️ 민정</span>
+            <span style="color:#6ABAB7;font-size:11px;">D-0</span>
+          </div>
+          <span style="font-size:20px;cursor:pointer;">😊</span>
+        </div>
+        <div style="background:#F0FFFE;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;opacity:0.45;">
+          <div style="width:18px;height:18px;border-radius:6px;background:#00C6BE;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="flex:1;text-decoration:line-through;font-size:14px;color:#6ABAB7;">완료된 할일 예시</div>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Input</div>
+        <input style="width:100%;background:#F0FFFE;border:2px solid #B2EDEB;border-radius:12px;padding:11px 14px;font-size:14px;color:#0F3635;outline:none;margin-bottom:10px;font-family:inherit;" placeholder="할일을 입력하세요..." />
+        <input style="width:100%;background:#F0FFFE;border:2px solid #00C6BE;border-radius:12px;padding:11px 14px;font-size:14px;color:#0F3635;outline:none;font-family:inherit;" placeholder="포커스 상태" />
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">App Preview</div>
+    <div class="app-preview">
+      <div class="preview-row">
+        <div class="preview-sidebar" style="background:#00C6BE;color:rgba(255,255,255,0.85);">
+          <div class="preview-logo" style="color:#fff;border-bottom:1px solid rgba(255,255,255,0.25);padding-bottom:14px;margin-bottom:8px;">🌊 우리 할일</div>
+          <div class="preview-nav-item" style="background:rgba(255,255,255,0.2);color:#fff;border-radius:0 99px 99px 0;margin-right:12px;font-weight:700;">🏠 오늘</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">📋 목록</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">📅 캘린더</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">⊞ 매트릭스</div>
+          <div style="margin-top:16px;padding:12px 16px;border-top:1px solid rgba(255,255,255,0.25);font-size:12px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;"><div style="width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:#00C6BE;font-weight:800;">민</div><span style="color:#fff;font-weight:600;">민정 (나)</span></div>
+            <div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;">시</div><span style="color:rgba(255,255,255,0.7);">시우</span></div>
+          </div>
+        </div>
+        <div style="flex:1;background:#F0FFFE;">
+          <div style="padding:14px 18px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #D8F8F7;">
+            <span style="font-weight:800;font-size:15px;color:#0F3635;">오늘 할일</span>
+            <span style="background:#FF8A80;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700;">🔔 2</span>
+          </div>
+          <div style="padding:16px;">
+            <div style="font-size:10px;font-weight:800;color:#6ABAB7;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">오늘 마감</div>
+            <div class="preview-todo" style="background:#fff;">
+              <div class="preview-check" style="border-color:#00C6BE;"></div>
+              <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#0F3635;margin-bottom:4px;">마트 장보기</div>
+                <span class="preview-tag" style="background:#E0FBF9;color:#00A09A;">#집안일</span>
+                <span class="preview-tag" style="background:#00C6BE;color:#fff;">🙋‍♀️ 민정</span>
+              </div><span style="font-size:16px;">😊</span>
+            </div>
+            <div class="preview-todo" style="background:#fff;">
+              <div class="preview-check" style="border-color:#00C6BE;"></div>
+              <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#0F3635;margin-bottom:4px;">카드값 확인</div>
+                <span class="preview-tag" style="background:#FFF4E0;color:#E08A00;">#재정</span>
+                <span class="preview-tag" style="background:#0F3635;color:#fff;">👫 같이</span>
+              </div>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:#6ABAB7;letter-spacing:0.12em;text-transform:uppercase;margin:14px 0 10px;">습관 트래커</div>
+            <div class="preview-habit" style="background:#fff;">
+              <div><div style="color:#0F3635;font-weight:600;">🔄 주간 청소</div>
+                <div class="preview-dots"><div class="preview-dot" style="background:#00C6BE;"></div><div class="preview-dot" style="background:#00C6BE;"></div><div class="preview-dot" style="background:#00C6BE;"></div><div class="preview-dot" style="background:#D8F8F7;"></div></div>
+              </div>
+              <div style="font-size:11px;color:#6ABAB7;text-align:right;">민정 🔥3주<br>시우 🔥1주</div>
+            </div>
+          </div>
+          <div class="preview-input" style="background:#fff;border-top:1px solid #D8F8F7;">
+            <input class="preview-input-field" placeholder="할일을 입력하세요..." style="background:#F0FFFE;color:#0F3635;" />
+            <button class="preview-add-btn" style="background:#00C6BE;color:#fff;box-shadow:0 4px 12px rgba(0,198,190,0.35);">추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════ 안 C — 선셋 파파야 ═══════════ -->
+<div class="guide" id="guide-c">
+
+  <div class="guide-title" style="color:#FF9A3C;">안 C — 선셋 파파야</div>
+  <p class="guide-desc">따뜻한 크림-살구 배경에 파파야 오렌지 포인트. 노을 지는 열대 해변 같은 풍성하고 따뜻한 청량감. 서브 포인트로 하늘색을 써서 상쾌함을 더함. 화사하고 에너지 넘치는 분위기.</p>
+
+  <div class="section">
+    <div class="section-label">Color Palette</div>
+    <div class="palette">
+      <div class="swatch"><div class="swatch-color" style="background:#FF9A3C;"></div><div class="swatch-info"><span class="swatch-name">Papaya</span><span class="swatch-hex">#FF9A3C</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#38BDF8;"></div><div class="swatch-info"><span class="swatch-name">Sky Blue</span><span class="swatch-hex">#38BDF8</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFF8F0;"></div><div class="swatch-info"><span class="swatch-name">Apricot BG</span><span class="swatch-hex">#FFF8F0</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFE8CC;"></div><div class="swatch-info"><span class="swatch-name">Surface</span><span class="swatch-hex">#FFE8CC</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FFFFFF; border:1px solid #eee"></div><div class="swatch-info"><span class="swatch-name">Card</span><span class="swatch-hex">#FFFFFF</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#3D2010;"></div><div class="swatch-info"><span class="swatch-name">Text</span><span class="swatch-hex">#3D2010</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#C4895A;"></div><div class="swatch-info"><span class="swatch-name">Subtext</span><span class="swatch-hex">#C4895A</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Typography</div>
+    <div class="type-box">
+      <div class="type-row"><div class="type-meta">Heading 1 · 24px · 800</div><div style="font-size:24px;font-weight:800;color:#3D2010;">오늘 할 일을 확인해요 🍑</div></div>
+      <div class="type-row"><div class="type-meta">Heading 2 · 18px · 700</div><div style="font-size:18px;font-weight:700;color:#3D2010;">오늘 마감</div></div>
+      <div class="type-row"><div class="type-meta">Body · 14px · 400</div><div style="font-size:14px;color:#3D2010;">마트 장보기 — 오늘 퇴근 전에 꼭 해야 해요</div></div>
+      <div class="type-row"><div class="type-meta">Caption · 12px · muted</div><div style="font-size:12px;color:#C4895A;">D-0 · #집안일 · 민정 담당</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Components</div>
+    <div class="comp-grid">
+
+      <div class="comp-box">
+        <div class="comp-box-title">Buttons</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button style="background:#FF9A3C;color:#fff;border:none;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(255,154,60,0.38);">할일 추가</button>
+          <button style="background:#FFF8F0;color:#FF9A3C;border:2px solid #FF9A3C;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">취소</button>
+          <button style="background:#38BDF8;color:#fff;border:none;padding:10px 20px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">완료</button>
+          <button style="background:#FFE8CC;color:#FF9A3C;border:none;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">+ 리액션</button>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Tags & Badges</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span style="background:#FFF0E0;color:#FF9A3C;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#집안일</span>
+          <span style="background:#E0F4FF;color:#0099D4;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#재정</span>
+          <span style="background:#F0FFF4;color:#22A163;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">#업무</span>
+          <span style="background:#FF9A3C;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">🙋‍♀️ 민정</span>
+          <span style="background:#38BDF8;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">🙋‍♂️ 시우</span>
+          <span style="background:#3D2010;color:#fff;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;">👫 같이</span>
+          <span style="background:#FFE0D0;color:#FF4400;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">⚠ D-0 마감!</span>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Todo Card</div>
+        <div style="background:#FFF8F0;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;">
+          <div style="width:18px;height:18px;border-radius:6px;border:2.5px solid #FF9A3C;flex-shrink:0;margin-top:2px;"></div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;color:#3D2010;margin-bottom:6px;">마트 장보기</div>
+            <span style="background:#FFF0E0;color:#FF9A3C;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px;">#집안일</span>
+            <span style="background:#FF9A3C;color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px;">🙋‍♀️ 민정</span>
+            <span style="color:#C4895A;font-size:11px;">D-0</span>
+          </div>
+          <span style="font-size:20px;cursor:pointer;">😊</span>
+        </div>
+        <div style="background:#FFF8F0;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;opacity:0.45;">
+          <div style="width:18px;height:18px;border-radius:6px;background:#FF9A3C;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="flex:1;text-decoration:line-through;font-size:14px;color:#C4895A;">완료된 할일 예시</div>
+        </div>
+      </div>
+
+      <div class="comp-box">
+        <div class="comp-box-title">Input</div>
+        <input style="width:100%;background:#FFF8F0;border:2px solid #FFD8A8;border-radius:12px;padding:11px 14px;font-size:14px;color:#3D2010;outline:none;margin-bottom:10px;font-family:inherit;" placeholder="할일을 입력하세요..." />
+        <input style="width:100%;background:#FFF8F0;border:2px solid #FF9A3C;border-radius:12px;padding:11px 14px;font-size:14px;color:#3D2010;outline:none;font-family:inherit;" placeholder="포커스 상태" />
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">App Preview</div>
+    <div class="app-preview">
+      <div class="preview-row">
+        <div class="preview-sidebar" style="background:linear-gradient(160deg, #FF9A3C, #FFB347);color:rgba(255,255,255,0.9);">
+          <div class="preview-logo" style="color:#fff;border-bottom:1px solid rgba(255,255,255,0.25);padding-bottom:14px;margin-bottom:8px;">🍑 우리 할일</div>
+          <div class="preview-nav-item" style="background:rgba(255,255,255,0.2);color:#fff;border-radius:0 99px 99px 0;margin-right:12px;font-weight:700;">🏠 오늘</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">📋 목록</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">📅 캘린더</div>
+          <div class="preview-nav-item" style="color:rgba(255,255,255,0.7);">⊞ 매트릭스</div>
+          <div style="margin-top:16px;padding:12px 16px;border-top:1px solid rgba(255,255,255,0.25);font-size:12px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;"><div style="width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:#FF9A3C;font-weight:800;">민</div><span style="color:#fff;font-weight:600;">민정 (나)</span></div>
+            <div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;">시</div><span style="color:rgba(255,255,255,0.7);">시우</span></div>
+          </div>
+        </div>
+        <div style="flex:1;background:#FFF8F0;">
+          <div style="padding:14px 18px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #FFE8CC;">
+            <span style="font-weight:800;font-size:15px;color:#3D2010;">오늘 할일</span>
+            <span style="background:#38BDF8;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700;">🔔 2</span>
+          </div>
+          <div style="padding:16px;">
+            <div style="font-size:10px;font-weight:800;color:#C4895A;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">오늘 마감</div>
+            <div class="preview-todo" style="background:#fff;">
+              <div class="preview-check" style="border-color:#FF9A3C;"></div>
+              <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#3D2010;margin-bottom:4px;">마트 장보기</div>
+                <span class="preview-tag" style="background:#FFF0E0;color:#FF9A3C;">#집안일</span>
+                <span class="preview-tag" style="background:#FF9A3C;color:#fff;">🙋‍♀️ 민정</span>
+              </div><span style="font-size:16px;">😊</span>
+            </div>
+            <div class="preview-todo" style="background:#fff;">
+              <div class="preview-check" style="border-color:#FF9A3C;"></div>
+              <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#3D2010;margin-bottom:4px;">카드값 확인</div>
+                <span class="preview-tag" style="background:#E0F4FF;color:#0099D4;">#재정</span>
+                <span class="preview-tag" style="background:#3D2010;color:#fff;">👫 같이</span>
+              </div>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:#C4895A;letter-spacing:0.12em;text-transform:uppercase;margin:14px 0 10px;">습관 트래커</div>
+            <div class="preview-habit" style="background:#fff;">
+              <div><div style="color:#3D2010;font-weight:600;">🔄 주간 청소</div>
+                <div class="preview-dots"><div class="preview-dot" style="background:#FF9A3C;"></div><div class="preview-dot" style="background:#FF9A3C;"></div><div class="preview-dot" style="background:#FF9A3C;"></div><div class="preview-dot" style="background:#FFE8CC;"></div></div>
+              </div>
+              <div style="font-size:11px;color:#C4895A;text-align:right;">민정 🔥3주<br>시우 🔥1주</div>
+            </div>
+          </div>
+          <div class="preview-input" style="background:#fff;border-top:1px solid #FFE8CC;">
+            <input class="preview-input-field" placeholder="할일을 입력하세요..." style="background:#FFF8F0;color:#3D2010;" />
+            <button class="preview-add-btn" style="background:#FF9A3C;color:#fff;box-shadow:0 4px 12px rgba(255,154,60,0.38);">추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.guide').forEach(g => g.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('guide-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

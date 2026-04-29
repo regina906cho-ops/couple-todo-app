@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 할일 — 디자인 시스템</title>
+<style>
+:root {
+  --c1: #56CCF2; --c2: #2DBFAD;
+  --grad: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
+  --bg: #F0FFFE; --surface: #FFFFFF;
+  --border: #D4F2F0; --text: #0F3635;
+  --subtext: #6ABAB7; --muted: #D8F8F7;
+  --danger: #FF5C52;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Apple SD Gothic Neo','Noto Sans KR',sans-serif; background: #F2F4F6; color: #111; }
+
+/* ── 탑바 ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff; border-bottom: 1px solid #eee;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 56px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.topbar-logo { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.topbar-logo span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.topbar-nav { display: flex; gap: 4px; }
+.topbar-btn { padding: 6px 16px; border-radius: 99px; border: none; background: none; font-size: 13px; font-weight: 600; color: #888; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.topbar-btn:hover { background: #f5f5f5; color: #333; }
+.topbar-btn.active { background: var(--grad); color: #fff; }
+.theme-dots { display: flex; gap: 6px; align-items: center; }
+.t-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: all 0.15s; }
+.t-dot:hover, .t-dot.active { border-color: #222; transform: scale(1.1); }
+
+/* ── 레이아웃 ── */
+.page { display: none; padding: 40px 32px; max-width: 1080px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ── 공통 섹션 ── */
+.ds-section { margin-bottom: 56px; }
+.ds-section-title {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #aaa;
+  padding-bottom: 12px; border-bottom: 2px solid #eee;
+  margin-bottom: 24px;
+}
+.ds-grid { display: grid; gap: 20px; }
+.ds-grid-2 { grid-template-columns: 1fr 1fr; }
+.ds-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.ds-grid-4 { grid-template-columns: repeat(4,1fr); }
+@media (max-width: 720px) {
+  .ds-grid-2, .ds-grid-3, .ds-grid-4 { grid-template-columns: 1fr; }
+}
+
+.ds-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.ds-card-title { font-size: 12px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+
+/* ── 히어로 ── */
+.hero {
+  border-radius: 20px; padding: 48px 40px;
+  background: var(--grad); color: #fff; margin-bottom: 40px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  top: -100px; right: -60px;
+}
+.hero::after {
+  content: ''; position: absolute;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  bottom: -60px; left: 40px;
+}
+.hero-eyebrow { font-size: 12px; font-weight: 700; opacity: 0.75; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+.hero-title { font-size: 36px; font-weight: 900; line-height: 1.15; margin-bottom: 12px; position: relative; z-index: 1; }
+.hero-desc { font-size: 15px; opacity: 0.85; line-height: 1.7; max-width: 540px; position: relative; z-index: 1; }
+.hero-meta { display: flex; gap: 24px; margin-top: 28px; position: relative; z-index: 1; }
+.hero-meta-item { text-align: center; }
+.hero-meta-num { font-size: 22px; font-weight: 900; }
+.hero-meta-label { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+/* ── 컬러 팔레트 ── */
+.palette-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch-big { border-radius: 14px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,0.10); min-width: 100px; flex: 1; }
+.swatch-color-big { height: 80px; }
+.swatch-info-big { background: #fff; padding: 10px 12px; }
+.swatch-name { font-size: 12px; font-weight: 700; color: #333; display: block; }
+.swatch-hex { font-size: 11px; color: #aaa; font-family: monospace; }
+.swatch-role { font-size: 11px; color: #999; margin-top: 2px; }
+
+.grad-swatch { border-radius: 14px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,0.10); }
+.grad-color { height: 64px; }
+.grad-info { background: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+.grad-label { font-size: 12px; font-weight: 700; color: #333; }
+.grad-hex { font-size: 11px; color: #aaa; font-family: monospace; }
+.grad-active { border: 3px solid #222 !important; }
+
+/* ── 타이포 ── */
+.type-scale { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.type-row { padding: 16px 0; border-bottom: 1px solid #f0f0f0; display: flex; align-items: baseline; gap: 20px; }
+.type-row:last-child { border: none; padding-bottom: 0; }
+.type-meta { width: 200px; flex-shrink: 0; }
+.type-meta-name { font-size: 12px; font-weight: 700; color: #333; }
+.type-meta-spec { font-size: 11px; color: #aaa; font-family: monospace; margin-top: 2px; }
+.type-sample { flex: 1; }
+
+/* ── 스페이싱 ── */
+.space-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+.space-row:last-child { border: none; }
+.space-bar { background: var(--grad); border-radius: 4px; height: 10px; flex-shrink: 0; }
+.space-name { font-size: 12px; font-weight: 700; color: #333; width: 60px; }
+.space-value { font-size: 11px; color: #aaa; font-family: monospace; }
+.space-usage { font-size: 11px; color: #888; margin-left: auto; }
+
+/* ── 컴포넌트 ── */
+.comp-demo { padding: 20px; background: var(--bg); border-radius: 12px; }
+
+/* 버튼 */
+.btn-primary { background: var(--grad); color: #fff; border: none; padding: 11px 24px; border-radius: 99px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); padding: 11px 24px; border-radius: 99px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-ghost { background: var(--muted); color: var(--subtext); border: none; padding: 11px 24px; border-radius: 99px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-danger { background: #FF5C52; color: #fff; border: none; padding: 11px 24px; border-radius: 99px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 99px; border: none; font-family: inherit; cursor: pointer; font-weight: 600; }
+
+/* 태그 */
+.tag-demo { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.tag-cat-a { background: var(--muted); color: var(--subtext); }
+.tag-me { background: var(--grad); color: #fff; }
+.tag-other { color: #a84040; }
+.tag-both { background: var(--text); color: #fff; }
+.tag-due { color: var(--subtext); font-size: 11px; }
+.tag-overdue { background: #FFE8E6; color: #FF5C52; }
+
+/* 할일 카드 */
+.todo-demo-card {
+  background: var(--surface); border-radius: 14px; padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 8px;
+  border: 1px solid transparent;
+}
+.todo-demo-card.urgent { border-left: 3px solid #FF8A80; }
+.check { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--c2); flex-shrink: 0; margin-top: 1px; }
+.check.done { background: var(--grad); border-color: transparent; display: flex; align-items: center; justify-content: center; }
+.todo-title-demo { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.todo-title-done { text-decoration: line-through; color: var(--subtext); }
+
+/* 입력 */
+.input-demo { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 14px; color: var(--text); outline: none; font-family: inherit; margin-bottom: 10px; }
+.input-focus { border-color: var(--c2); }
+
+/* 모달 프리뷰 */
+.modal-preview { background: var(--surface); border-radius: 20px; padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.modal-preview-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 18px; }
+.form-label-demo { font-size: 11px; font-weight: 700; color: var(--subtext); margin-bottom: 6px; display: block; letter-spacing: 0.06em; }
+
+/* ── 아이콘 ── */
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px,1fr)); gap: 12px; }
+.icon-item { background: #fff; border-radius: 12px; padding: 14px 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.icon-emoji { font-size: 22px; margin-bottom: 6px; }
+.icon-label { font-size: 10px; color: #888; }
+
+/* ── 레이아웃 패턴 ── */
+.layout-diagram { background: var(--bg); border-radius: 14px; padding: 16px; }
+.layout-frame { display: flex; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); height: 180px; }
+.layout-sidebar-demo { width: 120px; background: var(--grad); padding: 10px; }
+.layout-sidebar-logo { font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.9); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+.layout-nav-item { font-size: 9px; color: rgba(255,255,255,0.7); padding: 5px 6px; margin-bottom: 2px; border-radius: 4px; }
+.layout-nav-item.layout-active { background: rgba(255,255,255,0.2); color: #fff; font-weight: 700; }
+.layout-main-demo { flex: 1; background: var(--surface); padding: 10px; }
+.layout-header-demo { height: 28px; background: var(--bg); border-radius: 6px; margin-bottom: 8px; display: flex; align-items: center; padding: 0 8px; }
+.layout-header-title { font-size: 9px; font-weight: 800; color: var(--text); }
+.layout-card-demo { height: 30px; background: var(--bg); border-radius: 6px; margin-bottom: 6px; }
+.layout-mobile-frame { border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); width: 100px; }
+.layout-mobile-header { height: 28px; background: var(--grad); }
+.layout-mobile-body { background: var(--bg); height: 100px; padding: 6px; }
+.layout-mobile-card { height: 16px; background: var(--surface); border-radius: 4px; margin-bottom: 4px; }
+.layout-mobile-nav { background: var(--surface); height: 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; padding: 0 6px; }
+.layout-mobile-nav-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+.layout-mobile-nav-dot.active-dot { background: var(--grad); }
+
+/* ── 모션 ── */
+.motion-demo { display: flex; gap: 12px; flex-wrap: wrap; }
+.motion-item { background: var(--surface); border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); transition: all 0.2s; }
+.motion-item:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+.motion-item.scale:active { transform: scale(0.96); }
+.motion-badge { font-size: 11px; color: var(--subtext); font-weight: 400; display: block; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── 탑바 ── -->
+<div class="topbar">
+  <div class="topbar-logo">🌊 <span>우리 할일</span> 디자인 시스템</div>
+  <nav class="topbar-nav">
+    <button class="topbar-btn active" onclick="showPage('foundation',this)">Foundation</button>
+    <button class="topbar-btn" onclick="showPage('components',this)">Components</button>
+    <button class="topbar-btn" onclick="showPage('patterns',this)">Patterns</button>
+  </nav>
+  <div class="theme-dots">
+    <span style="font-size:11px;color:#aaa;font-weight:600;margin-right:4px;">테마</span>
+    <div class="t-dot active" title="A" onclick="applyTheme('A',this)" style="background:linear-gradient(135deg,#56CCF2,#2DBFAD)"></div>
+    <div class="t-dot" title="B" onclick="applyTheme('B',this)" style="background:linear-gradient(135deg,#FF8A80,#FFB347)"></div>
+    <div class="t-dot" title="C" onclick="applyTheme('C',this)" style="background:linear-gradient(135deg,#00D2D3,#55EFC4)"></div>
+    <div class="t-dot" title="D" onclick="applyTheme('D',this)" style="background:linear-gradient(135deg,#FFCBA4,#FF8A80)"></div>
+    <div class="t-dot" title="E" onclick="applyTheme('E',this)" style="background:linear-gradient(135deg,#74D7F7,#A89BF8)"></div>
+    <div class="t-dot" title="F" onclick="applyTheme('F',this)" style="background:linear-gradient(135deg,#FF9A9E,#a8edea)"></div>
+  </div>
+</div>
+
+
+<!-- ════════ Foundation ════════ -->
+<div class="page active" id="page-foundation">
+
+  <!-- 히어로 -->
+  <div class="hero">
+    <div class="hero-eyebrow">Design System v1.0</div>
+    <div class="hero-title">우리 할일<br>디자인 시스템</div>
+    <div class="hero-desc">부부가 함께 쓰는 할일 관리 앱의 디자인 원칙, 컬러, 타이포그래피, 컴포넌트를 정의합니다. 직관적이고 눈이 편안하며, 따뜻한 청량감을 추구합니다.</div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="hero-meta-num">6</div><div class="hero-meta-label">컬러 테마</div></div>
+      <div class="hero-meta-item"><div class="hero-meta-num">5</div><div class="hero-meta-label">타입 스케일</div></div>
+      <div class="hero-meta-item"><div class="hero-meta-num">12+</div><div class="hero-meta-label">컴포넌트</div></div>
+      <div class="hero-meta-item"><div class="hero-meta-num">2</div><div class="hero-meta-label">레이아웃 패턴</div></div>
+    </div>
+  </div>
+
+  <!-- 디자인 원칙 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Design Principles</div>
+    <div class="ds-grid ds-grid-3">
+      <div class="ds-card">
+        <div style="font-size:28px;margin-bottom:12px;">👁</div>
+        <div style="font-size:15px;font-weight:800;color:#111;margin-bottom:8px;">눈이 편안하게</div>
+        <div style="font-size:13px;color:#666;line-height:1.7;">형광색과 과한 대비를 피하고, 파스텔 배경에 포인트 컬러만 강조합니다. 퇴근 후 피곤한 시우도 오래 봐도 눈이 편해야 합니다.</div>
+      </div>
+      <div class="ds-card">
+        <div style="font-size:28px;margin-bottom:12px;">⚡</div>
+        <div style="font-size:15px;font-weight:800;color:#111;margin-bottom:8px;">러닝커브 없이</div>
+        <div style="font-size:13px;color:#666;line-height:1.7;">처음 열었을 때 설명 없이도 쓸 수 있어야 합니다. 핵심 동작은 최소한의 탭으로 완료되며, 복잡한 기능은 숨겨둡니다.</div>
+      </div>
+      <div class="ds-card">
+        <div style="font-size:28px;margin-bottom:12px;">💑</div>
+        <div style="font-size:15px;font-weight:800;color:#111;margin-bottom:8px;">함께 쓰는 즐거움</div>
+        <div style="font-size:13px;color:#666;line-height:1.7;">담당자 구분, 리액션, 스트릭 비교 등 두 사람이 함께 쓸 때 더 재미있는 요소를 넣습니다. 할일 관리가 부담이 아닌 소통의 수단이 됩니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 컬러 — 베이스 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Color — Base</div>
+    <div class="palette-row">
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:var(--bg)"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Background</span>
+          <span class="swatch-hex">--bg</span>
+          <span class="swatch-role">앱 전체 배경</span>
+        </div>
+      </div>
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:#fff;border-bottom:1px solid #eee;"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Surface</span>
+          <span class="swatch-hex">#FFFFFF</span>
+          <span class="swatch-role">카드 · 모달 · 패널</span>
+        </div>
+      </div>
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:var(--muted)"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Muted</span>
+          <span class="swatch-hex">--muted</span>
+          <span class="swatch-role">비활성 버튼 · 태그 배경</span>
+        </div>
+      </div>
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:var(--border)"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Border</span>
+          <span class="swatch-hex">--border</span>
+          <span class="swatch-role">구분선 · 테두리</span>
+        </div>
+      </div>
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:var(--text)"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Text</span>
+          <span class="swatch-hex">--text</span>
+          <span class="swatch-role">본문 텍스트</span>
+        </div>
+      </div>
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:var(--subtext)"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Subtext</span>
+          <span class="swatch-hex">--subtext</span>
+          <span class="swatch-role">보조 텍스트 · 라벨</span>
+        </div>
+      </div>
+      <div class="swatch-big">
+        <div class="swatch-color-big" style="background:#FF5C52"></div>
+        <div class="swatch-info-big">
+          <span class="swatch-name">Danger</span>
+          <span class="swatch-hex">#FF5C52</span>
+          <span class="swatch-role">마감 초과 · 삭제</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 컬러 — 그라데이션 테마 6가지 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Color — Gradient Themes (6)</div>
+    <div class="ds-grid ds-grid-3">
+      <div class="grad-swatch">
+        <div class="grad-color" style="background:linear-gradient(135deg,#56CCF2,#2DBFAD)"></div>
+        <div class="grad-info">
+          <div><div class="grad-label">A. 스카이 → 아쿠아</div><div class="grad-hex">#56CCF2 → #2DBFAD</div></div>
+          <div style="font-size:11px;background:linear-gradient(135deg,#56CCF2,#2DBFAD);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">청량</div>
+        </div>
+      </div>
+      <div class="grad-swatch">
+        <div class="grad-color" style="background:linear-gradient(135deg,#FF8A80,#FFB347)"></div>
+        <div class="grad-info">
+          <div><div class="grad-label">B. 코랄 → 피치</div><div class="grad-hex">#FF8A80 → #FFB347</div></div>
+          <div style="font-size:11px;background:linear-gradient(135deg,#FF8A80,#FFB347);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">트로피칼</div>
+        </div>
+      </div>
+      <div class="grad-swatch">
+        <div class="grad-color" style="background:linear-gradient(135deg,#00D2D3,#55EFC4)"></div>
+        <div class="grad-info">
+          <div><div class="grad-label">C. 아쿠아 → 민트</div><div class="grad-hex">#00D2D3 → #55EFC4</div></div>
+          <div style="font-size:11px;background:linear-gradient(135deg,#00D2D3,#55EFC4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">싱그러움</div>
+        </div>
+      </div>
+      <div class="grad-swatch">
+        <div class="grad-color" style="background:linear-gradient(135deg,#FFCBA4,#FF8A80)"></div>
+        <div class="grad-info">
+          <div><div class="grad-label">D. 피치 → 로즈 코랄</div><div class="grad-hex">#FFCBA4 → #FF8A80</div></div>
+          <div style="font-size:11px;background:linear-gradient(135deg,#FFCBA4,#FF8A80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">부드러움</div>
+        </div>
+      </div>
+      <div class="grad-swatch">
+        <div class="grad-color" style="background:linear-gradient(135deg,#74D7F7,#A89BF8)"></div>
+        <div class="grad-info">
+          <div><div class="grad-label">E. 스카이 → 라벤더</div><div class="grad-hex">#74D7F7 → #A89BF8</div></div>
+          <div style="font-size:11px;background:linear-gradient(135deg,#74D7F7,#A89BF8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">몽환적</div>
+        </div>
+      </div>
+      <div class="grad-swatch">
+        <div class="grad-color" style="background:linear-gradient(135deg,#FF9A9E,#a8edea)"></div>
+        <div class="grad-info">
+          <div><div class="grad-label">F. 로즈 → 파스텔 아쿠아</div><div class="grad-hex">#FF9A9E → #a8edea</div></div>
+          <div style="font-size:11px;background:linear-gradient(135deg,#FF9A9E,#a8edea);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">달콤함</div>
+        </div>
+      </div>
+    </div>
+    <div class="ds-card" style="margin-top:16px;">
+      <div class="ds-card-title">그라데이션 사용 원칙</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;color:#555;line-height:1.7;">
+        <div>
+          <div style="font-weight:700;color:#111;margin-bottom:4px;">✅ 사용하는 곳</div>
+          사이드바 헤더 배경 · 모바일 상단 배너<br>
+          CTA(주요 액션) 버튼 · 완료 체크박스<br>
+          활성 네비게이션 인디케이터 · 스트릭 숫자
+        </div>
+        <div>
+          <div style="font-weight:700;color:#111;margin-bottom:4px;">❌ 사용하지 않는 곳</div>
+          배경 전체 · 일반 카드 · 보조 텍스트<br>
+          여러 곳에 동시 중복 사용<br>
+          태그·뱃지 배경 (단색 사용)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 타이포그래피 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Typography</div>
+    <div class="type-scale">
+      <div class="type-row">
+        <div class="type-meta"><div class="type-meta-name">Display</div><div class="type-meta-spec">24px · 900 · -0.02em</div></div>
+        <div class="type-sample" style="font-size:24px;font-weight:900;color:#111;letter-spacing:-0.02em;">오늘 할 일을 확인해요</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-meta-name">Heading 1</div><div class="type-meta-spec">20px · 800</div></div>
+        <div class="type-sample" style="font-size:20px;font-weight:800;color:#111;">전체 목록</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-meta-name">Heading 2</div><div class="type-meta-spec">16px · 700</div></div>
+        <div class="type-sample" style="font-size:16px;font-weight:700;color:#111;">오늘 마감</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-meta-name">Body</div><div class="type-meta-spec">14px · 500 · 1.6</div></div>
+        <div class="type-sample" style="font-size:14px;font-weight:500;color:#333;line-height:1.6;">마트 장보기 — 오늘 퇴근 전에 꼭 해야 해요. 야채류, 생활용품 구매.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-meta-name">Caption</div><div class="type-meta-spec">12px · 500 · muted</div></div>
+        <div class="type-sample" style="font-size:12px;font-weight:500;color:#999;">D-0 · #집안일 · 민정 담당 · 오늘 마감</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><div class="type-meta-name">Label</div><div class="type-meta-spec">11px · 800 · 0.12em uppercase</div></div>
+        <div class="type-sample" style="font-size:11px;font-weight:800;color:#aaa;letter-spacing:0.12em;text-transform:uppercase;">오늘 마감</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 스페이싱 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Spacing Scale</div>
+    <div class="ds-card">
+      <div style="max-width:560px;">
+        <div class="space-row"><div class="space-bar" style="width:4px;"></div><span class="space-name">xs</span><span class="space-value">4px</span><span class="space-usage">아이콘-텍스트 간격</span></div>
+        <div class="space-row"><div class="space-bar" style="width:8px;"></div><span class="space-name">sm</span><span class="space-value">8px</span><span class="space-usage">태그 간격, 하위 항목</span></div>
+        <div class="space-row"><div class="space-bar" style="width:12px;"></div><span class="space-name">md</span><span class="space-value">12px</span><span class="space-usage">카드 내부 요소 간격</span></div>
+        <div class="space-row"><div class="space-bar" style="width:16px;"></div><span class="space-name">lg</span><span class="space-value">16px</span><span class="space-usage">카드 패딩, 섹션 간격</span></div>
+        <div class="space-row"><div class="space-bar" style="width:24px;"></div><span class="space-name">xl</span><span class="space-value">24px</span><span class="space-usage">메인 콘텐츠 패딩</span></div>
+        <div class="space-row"><div class="space-bar" style="width:32px;"></div><span class="space-name">2xl</span><span class="space-value">32px</span><span class="space-usage">섹션 하단 여백</span></div>
+        <div class="space-row"><div class="space-bar" style="width:48px;"></div><span class="space-name">3xl</span><span class="space-value">48px</span><span class="space-usage">페이지 패딩</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 보더 래디어스 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Border Radius</div>
+    <div class="ds-grid ds-grid-4">
+      <div class="ds-card" style="text-align:center;">
+        <div style="width:48px;height:48px;background:var(--grad);border-radius:6px;margin:0 auto 12px;"></div>
+        <div style="font-size:12px;font-weight:700;color:#333;">sm — 6px</div>
+        <div style="font-size:11px;color:#aaa;margin-top:2px;">체크박스 · 작은 요소</div>
+      </div>
+      <div class="ds-card" style="text-align:center;">
+        <div style="width:48px;height:48px;background:var(--grad);border-radius:10px;margin:0 auto 12px;"></div>
+        <div style="font-size:12px;font-weight:700;color:#333;">md — 10px</div>
+        <div style="font-size:11px;color:#aaa;margin-top:2px;">입력창 · 작은 카드</div>
+      </div>
+      <div class="ds-card" style="text-align:center;">
+        <div style="width:48px;height:48px;background:var(--grad);border-radius:14px;margin:0 auto 12px;"></div>
+        <div style="font-size:12px;font-weight:700;color:#333;">lg — 14px</div>
+        <div style="font-size:11px;color:#aaa;margin-top:2px;">할일 카드 · 패널</div>
+      </div>
+      <div class="ds-card" style="text-align:center;">
+        <div style="width:48px;height:48px;background:var(--grad);border-radius:99px;margin:0 auto 12px;"></div>
+        <div style="font-size:12px;font-weight:700;color:#333;">pill — 99px</div>
+        <div style="font-size:11px;color:#aaa;margin-top:2px;">버튼 · 태그 · 뱃지</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════ Components ════════ -->
+<div class="page" id="page-components">
+
+  <!-- 버튼 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Buttons</div>
+    <div class="ds-grid ds-grid-2">
+      <div class="ds-card">
+        <div class="ds-card-title">Variants</div>
+        <div class="comp-demo" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button class="btn-primary">＋ 할일 추가</button>
+          <button class="btn-secondary">취소</button>
+          <button class="btn-ghost">완료 보기</button>
+          <button class="btn-danger">삭제</button>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">Sizes &amp; Pills</div>
+        <div class="comp-demo" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="btn-primary">기본 (44px)</button>
+          <button class="btn-primary btn-sm" style="background:var(--grad);">소형 (32px)</button>
+          <button class="btn-sm" style="background:var(--muted);color:var(--subtext);">+ 리액션</button>
+          <button class="btn-sm" style="background:var(--grad);color:#fff;">추가</button>
+        </div>
+      </div>
+      <div class="ds-card" style="grid-column:1/-1;">
+        <div class="ds-card-title">Usage Rules</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:12px;color:#555;line-height:1.6;">
+          <div><div style="font-weight:700;color:var(--c2);margin-bottom:4px;">Primary</div>페이지당 1개만. 가장 중요한 CTA (할일 추가, 저장).</div>
+          <div><div style="font-weight:700;color:#888;margin-bottom:4px;">Secondary</div>취소, 뒤로 가기 등 보조 액션.</div>
+          <div><div style="font-weight:700;color:#aaa;margin-bottom:4px;">Ghost</div>덜 중요한 액션. 완료 보기, 더 보기.</div>
+          <div><div style="font-weight:700;color:#FF5C52;margin-bottom:4px;">Danger</div>삭제·제거 등 되돌릴 수 없는 액션에만 사용.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 태그 & 뱃지 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Tags &amp; Badges</div>
+    <div class="ds-card">
+      <div class="ds-card-title">All Variants</div>
+      <div class="comp-demo">
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#aaa;margin-bottom:8px;">카테고리</div>
+          <div class="tag-demo">
+            <span class="tag tag-cat-a">#집안일</span>
+            <span class="tag tag-cat-a" style="background:#FFF3E0;color:#E08A00;">#재정</span>
+            <span class="tag tag-cat-a" style="background:#EDE7F6;color:#6A5ACD;">#업무</span>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#aaa;margin-bottom:8px;">담당자</div>
+          <div class="tag-demo">
+            <span class="tag tag-me">🙋‍♀️ 민정</span>
+            <span class="tag" style="background:var(--c1);color:#fff;opacity:0.85;">🙋‍♂️ 시우</span>
+            <span class="tag tag-both">👫 같이</span>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#aaa;margin-bottom:8px;">마감 상태</div>
+          <div class="tag-demo">
+            <span class="tag" style="background:var(--muted);color:var(--subtext);">D-3</span>
+            <span class="tag" style="background:#FFF9E0;color:#B8860B;">D-1</span>
+            <span class="tag tag-overdue">⚠ D-0 마감!</span>
+            <span class="tag" style="background:#E8FFE8;color:#2A9E2A;">✓ 완료</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#aaa;margin-bottom:8px;">기타</div>
+          <div class="tag-demo">
+            <span class="tag tag-cat-a">🔄 매주</span>
+            <span class="tag tag-cat-a">🔄 매월</span>
+            <span style="background:var(--grad);color:#fff;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;">🔔 2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 할일 카드 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Todo Card</div>
+    <div class="ds-grid ds-grid-2">
+      <div class="ds-card">
+        <div class="ds-card-title">States</div>
+        <div class="comp-demo">
+          <div class="todo-demo-card urgent">
+            <div class="check"></div>
+            <div style="flex:1;">
+              <div class="todo-title-demo">카드값 이체하기</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag tag-overdue">⚠ D-0</span>
+                <span class="tag tag-cat-a">#재정</span>
+                <span class="tag tag-both">👫 같이</span>
+              </div>
+            </div>
+            <span style="font-size:18px;">😬</span>
+          </div>
+          <div class="todo-demo-card">
+            <div class="check"></div>
+            <div style="flex:1;">
+              <div class="todo-title-demo">마트 장보기</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag" style="background:var(--muted);color:var(--subtext);">D-0</span>
+                <span class="tag tag-cat-a">#집안일</span>
+                <span class="tag tag-me">🙋‍♀️ 민정</span>
+              </div>
+              <div style="margin-top:8px;padding-left:4px;border-left:2px solid var(--border);">
+                <div style="font-size:12px;color:var(--subtext);padding:3px 0;display:flex;align-items:center;gap:6px;"><div style="width:13px;height:13px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;"></div>야채류</div>
+                <div style="font-size:12px;color:var(--subtext);padding:3px 0;display:flex;align-items:center;gap:6px;"><div style="width:13px;height:13px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;"></div>생활용품</div>
+              </div>
+            </div>
+          </div>
+          <div class="todo-demo-card" style="opacity:0.5;">
+            <div class="check done">
+              <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div style="flex:1;">
+              <div class="todo-title-demo todo-title-done">병원 예약 전화</div>
+            </div>
+            <span style="font-size:18px;">🎉</span>
+          </div>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">Anatomy</div>
+        <div style="font-size:13px;color:#555;line-height:2;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:18px;height:18px;border-radius:5px;border:2px solid var(--c2);flex-shrink:0;"></div><span><strong>체크박스</strong> — 완료 토글. 완료 시 그라데이션 채움</span></div>
+          <div style="padding:6px 0;border-top:1px solid #f5f5f5;"><strong>제목</strong> — 14px 600. 완료 시 취소선 + subtext 색상</div>
+          <div style="padding:6px 0;border-top:1px solid #f5f5f5;"><strong>태그 행</strong> — 마감일, 카테고리, 담당자 순서</div>
+          <div style="padding:6px 0;border-top:1px solid #f5f5f5;"><strong>하위 할일</strong> — 왼쪽 border 구분. 접기/펼치기 가능</div>
+          <div style="padding:6px 0;border-top:1px solid #f5f5f5;"><strong>리액션</strong> — 우측 이모지. 클릭 시 피커 표시</div>
+          <div style="padding:6px 0;border-top:1px solid #f5f5f5;border-bottom:1px solid #f5f5f5;"><strong>긴급 강조</strong> — 카드 왼쪽에 coral 3px border</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 입력창 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Inputs</div>
+    <div class="ds-grid ds-grid-2">
+      <div class="ds-card">
+        <div class="ds-card-title">Text Input States</div>
+        <div class="comp-demo">
+          <input class="input-demo" placeholder="기본 상태" readonly>
+          <input class="input-demo input-focus" placeholder="포커스 상태 (테두리 강조)" readonly>
+          <div style="display:flex;gap:8px;">
+            <input class="input-demo" style="margin-bottom:0;flex:1;" placeholder="빠른 추가 입력창" readonly>
+            <button class="btn-primary btn-sm" style="font-size:13px;padding:10px 18px;border-radius:12px;">추가</button>
+          </div>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">Toggle Chips (분류 선택)</div>
+        <div class="comp-demo">
+          <div style="font-size:11px;font-weight:700;color:var(--subtext);margin-bottom:8px;letter-spacing:0.06em;">담당자</div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--c2);background:rgba(86,204,242,0.1);color:var(--c2);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">🙋‍♀️ 민정</button>
+            <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--subtext);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">🙋‍♂️ 시우</button>
+            <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--subtext);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">👫 같이</button>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:var(--subtext);margin-bottom:8px;letter-spacing:0.06em;">분류</div>
+          <div style="display:flex;gap:8px;">
+            <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #FF8A80;background:rgba(255,138,128,0.1);color:#c45050;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">🔥 긴급</button>
+            <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--c2);background:rgba(86,204,242,0.1);color:var(--c2);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">⭐ 중요</button>
+            <button style="flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--subtext);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">🔄 반복</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 습관 트래커 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Habit Tracker Card</div>
+    <div class="ds-card">
+      <div class="ds-card-title">Anatomy</div>
+      <div class="comp-demo">
+        <div style="background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--muted),#fff);display:flex;align-items:center;justify-content:center;font-size:18px;">🧹</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;">주간 청소</div>
+              <div style="display:flex;gap:5px;">
+                <div style="width:9px;height:9px;border-radius:50%;background:var(--grad);"></div>
+                <div style="width:9px;height:9px;border-radius:50%;background:var(--grad);"></div>
+                <div style="width:9px;height:9px;border-radius:50%;background:var(--grad);"></div>
+                <div style="width:9px;height:9px;border-radius:50%;background:var(--border);"></div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:20px;">
+            <div style="text-align:center;">
+              <div style="font-size:14px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">3주</div>
+              <div style="font-size:10px;color:var(--subtext);margin-top:2px;">민정 🔥</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:14px;font-weight:900;color:var(--subtext);">1주</div>
+              <div style="font-size:10px;color:var(--subtext);margin-top:2px;">시우</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════ Patterns ════════ -->
+<div class="page" id="page-patterns">
+
+  <!-- 레이아웃 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Layout Patterns</div>
+    <div class="ds-grid ds-grid-2">
+      <div class="ds-card">
+        <div class="ds-card-title">데스크탑 — 사이드바 레이아웃</div>
+        <div class="layout-diagram">
+          <div class="layout-frame">
+            <div class="layout-sidebar-demo">
+              <div class="layout-sidebar-logo">🌊 우리 할일</div>
+              <div class="layout-nav-item layout-active">🏠 오늘</div>
+              <div class="layout-nav-item">📋 목록</div>
+              <div class="layout-nav-item">📅 캘린더</div>
+              <div class="layout-nav-item">⊞ 매트릭스</div>
+            </div>
+            <div class="layout-main-demo">
+              <div class="layout-header-demo"><span class="layout-header-title">오늘 할일</span></div>
+              <div class="layout-card-demo"></div>
+              <div class="layout-card-demo"></div>
+              <div class="layout-card-demo"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:#666;line-height:1.7;">
+          <strong>사이드바:</strong> 220px 고정 폭. 그라데이션 헤더.<br>
+          <strong>메인 영역:</strong> 유동폭. 헤더 + 스크롤 콘텐츠 + 고정 하단 입력창.<br>
+          <strong>브레이크포인트:</strong> ≤640px에서 하단 탭 네비로 전환.
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">모바일 — 하단 탭 레이아웃</div>
+        <div class="layout-diagram" style="display:flex;justify-content:center;">
+          <div class="layout-mobile-frame" style="width:140px;">
+            <div class="layout-mobile-header" style="height:44px;display:flex;align-items:center;padding:0 12px;">
+              <span style="font-size:10px;font-weight:800;color:#fff;">오늘 할일</span>
+            </div>
+            <div class="layout-mobile-body" style="height:120px;">
+              <div class="layout-mobile-card"></div>
+              <div class="layout-mobile-card"></div>
+              <div class="layout-mobile-card"></div>
+            </div>
+            <div class="layout-mobile-nav">
+              <div class="layout-mobile-nav-dot active-dot"></div>
+              <div class="layout-mobile-nav-dot"></div>
+              <div class="layout-mobile-nav-dot"></div>
+              <div class="layout-mobile-nav-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:#666;line-height:1.7;">
+          <strong>상단 헤더:</strong> 그라데이션 배경. 요약 통계 카드 포함.<br>
+          <strong>스크롤 영역:</strong> 할일 카드 피드.<br>
+          <strong>하단 탭:</strong> 4개 뷰 전환. 활성 탭에 그라데이션 닷.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 뷰 구성 -->
+  <div class="ds-section">
+    <div class="ds-section-title">View Patterns</div>
+    <div class="ds-grid ds-grid-2">
+      <div class="ds-card">
+        <div class="ds-card-title">🏠 오늘 (Today Focus)</div>
+        <div style="font-size:13px;color:#555;line-height:1.8;">
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">진입 화면. 앱을 열면 항상 이 화면.</div>
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">오늘 마감 → 내일 마감 → 습관 트래커 순서</div>
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">마감 초과 항목은 최상단 긴급 강조 표시</div>
+          <div style="padding:6px 0;">하단 빠른 추가 입력창 항상 고정</div>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">📋 전체 목록</div>
+        <div style="font-size:13px;color:#555;line-height:1.8;">
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">상단 필터 칩: 전체 / 민정 / 시우 / 같이 / 카테고리</div>
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">카테고리별 섹션으로 그룹핑</div>
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">하위 할일 접기/펼치기 지원</div>
+          <div style="padding:6px 0;">완료 항목은 하단 '완료 보기' 버튼으로 토글</div>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">📅 캘린더</div>
+        <div style="font-size:13px;color:#555;line-height:1.8;">
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">월간 달력. 날짜 셀에 그라데이션 점(teal/coral)으로 할일 표시</div>
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">오늘 날짜는 그라데이션 원 강조</div>
+          <div style="padding:6px 0;">날짜 클릭 시 하단 패널에 해당일 할일 표시</div>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">⊞ 아이젠하워 매트릭스</div>
+        <div style="font-size:13px;color:#555;line-height:1.8;">
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">2×2 그리드. 긴급×중요 기준 분류</div>
+          <div style="padding:6px 0;border-bottom:1px solid #f5f5f5;">셀 상단 컬러 라인으로 구분 (코랄/틸/앰버/회색)</div>
+          <div style="padding:6px 0;">긴급+중요 셀이 좌상단 (가장 먼저 시선)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모션 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Motion &amp; Interaction</div>
+    <div class="ds-card">
+      <div class="ds-card-title">Animation Tokens</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:13px;color:#555;line-height:1.7;">
+        <div style="background:var(--bg);padding:14px;border-radius:10px;">
+          <div style="font-weight:700;color:#333;margin-bottom:6px;">카드 호버</div>
+          translateY(-2px)<br>box-shadow 증가<br>duration: 180ms ease
+        </div>
+        <div style="background:var(--bg);padding:14px;border-radius:10px;">
+          <div style="font-weight:700;color:#333;margin-bottom:6px;">모달 등장</div>
+          scale(0.88→1) + opacity<br>cubic-bezier(.34,1.56,.64,1)<br>duration: 220ms
+        </div>
+        <div style="background:var(--bg);padding:14px;border-radius:10px;">
+          <div style="font-weight:700;color:#333;margin-bottom:6px;">체크 완료</div>
+          scale(1→1.2→1)<br>배경 그라데이션 채움<br>duration: 200ms
+        </div>
+        <div style="background:var(--bg);padding:14px;border-radius:10px;">
+          <div style="font-weight:700;color:#333;margin-bottom:6px;">버튼 클릭</div>
+          scale(0.96)<br>duration: 100ms<br>active 상태
+        </div>
+        <div style="background:var(--bg);padding:14px;border-radius:10px;">
+          <div style="font-weight:700;color:#333;margin-bottom:6px;">뷰 전환</div>
+          opacity 0→1<br>translateX(8px→0)<br>duration: 200ms ease
+        </div>
+        <div style="background:var(--bg);padding:14px;border-radius:10px;">
+          <div style="font-weight:700;color:#333;margin-bottom:6px;">알림 패널</div>
+          동일한 pop 키프레임<br>scale + opacity<br>duration: 200ms
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사용자 플로우 -->
+  <div class="ds-section">
+    <div class="ds-section-title">Key User Flows</div>
+    <div class="ds-grid ds-grid-2">
+      <div class="ds-card">
+        <div class="ds-card-title">할일 추가 플로우 (민정)</div>
+        <div style="font-size:13px;color:#555;line-height:1;">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>하단 입력창에 텍스트 입력</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>날짜·담당자 빠른 설정 (선택)</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>'추가' 버튼 또는 Enter</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>카드 탭 → 상세 모달에서 세부 설정</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;"><div style="width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>저장 → 목록 반영</div>
+        </div>
+      </div>
+      <div class="ds-card">
+        <div class="ds-card-title">할일 완료 플로우 (시우)</div>
+        <div style="font-size:13px;color:#555;line-height:1;">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF9A9E,#a8edea);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>앱 열기 → 오늘 화면 (홈)</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF9A9E,#a8edea);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>내 담당 할일 확인</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF9A9E,#a8edea);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>체크박스 한 번 탭 → 완료</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF9A9E,#a8edea);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>민정에게 앱 내 알림 발송</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF9A9E,#a8edea);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>민정이 리액션 이모지 전송</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const THEMES = {
+  A:{c1:'#56CCF2',c2:'#2DBFAD',bg:'#F0FFFE',border:'#D4F2F0',muted:'#D8F8F7',text:'#0F3635',subtext:'#6ABAB7'},
+  B:{c1:'#FF8A80',c2:'#FFB347',bg:'#FFF5F2',border:'#FFE0D4',muted:'#FFE8DC',text:'#3D1A18',subtext:'#C4857A'},
+  C:{c1:'#00D2D3',c2:'#55EFC4',bg:'#F0FFF9',border:'#C8F5E8',muted:'#CCFAEF',text:'#0A3028',subtext:'#5BBFAA'},
+  D:{c1:'#FFCBA4',c2:'#FF8A80',bg:'#FFF6F2',border:'#FFE0D4',muted:'#FFE8DC',text:'#3D1A18',subtext:'#C4857A'},
+  E:{c1:'#74D7F7',c2:'#A89BF8',bg:'#F6F3FF',border:'#DDD8FA',muted:'#EAE8FF',text:'#2A2060',subtext:'#8B82CC'},
+  F:{c1:'#FF9A9E',c2:'#a8edea',bg:'#F5FFFE',border:'#D4F2F0',muted:'#D8F8F7',text:'#1A3635',subtext:'#6ABAB7'},
+};
+function applyTheme(id, dot) {
+  const t = THEMES[id], r = document.documentElement.style;
+  r.setProperty('--c1', t.c1); r.setProperty('--c2', t.c2);
+  r.setProperty('--bg', t.bg); r.setProperty('--border', t.border);
+  r.setProperty('--muted', t.muted); r.setProperty('--text', t.text);
+  r.setProperty('--subtext', t.subtext);
+  document.querySelectorAll('.t-dot').forEach(d => d.classList.remove('active'));
+  dot.classList.add('active');
+}
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.topbar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
